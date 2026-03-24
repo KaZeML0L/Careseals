@@ -1,0 +1,163 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SiteSetting {
+  id               Int      @id @default(autoincrement())
+  businessName     String
+  primaryPhone     String
+  secondaryPhone   String?
+  email            String
+  address          String?
+  hours            String?
+  logoUrl          String?
+  primaryColor     String?
+  heroTitle        String?
+  heroSubtitle     String?
+  facebookUrl      String?
+  instagramUrl     String?
+  linkedinUrl      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model ServiceCategory {
+  id               Int       @id @default(autoincrement())
+  slug             String    @unique
+  name             String
+  shortDescription String?
+  description      String?
+  seoTitle         String?
+  seoDescription   String?
+  order            Int       @default(0)
+  services         Service[]
+}
+
+model Service {
+  id             Int          @id @default(autoincrement())
+  category       ServiceCategory @relation(fields: [categoryId], references: [id])
+  categoryId     Int
+  slug           String       @unique
+  name           String
+  summary        String?
+  description    String?
+  startingPrice  Int?
+  priceUnit      String?      // e.g. "From $285", "$125/m2"
+  icon           String?
+  seoTitle       String?
+  seoDescription String?
+  isFeatured     Boolean      @default(false)
+  order          Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  testimonials   Testimonial[]
+  galleryItems   GalleryItem[]
+}
+
+model Location {
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique
+  city           String?
+  areaName       String
+  type           String?   // e.g. "bathroom", "balcony", etc.
+  heading        String?
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  order          Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Testimonial {
+  id          Int       @id @default(autoincrement())
+  name        String
+  source      String?   // e.g. "Google"
+  location    String?
+  text        String
+  rating      Int?      // 1-5
+  avatarUrl   String?
+  order       Int       @default(0)
+  isFeatured  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  service     Service?  @relation(fields: [serviceId], references: [id])
+  serviceId   Int?
+}
+
+model BlogPost {
+  id            Int        @id @default(autoincrement())
+  slug          String     @unique
+  title         String
+  excerpt       String?
+  content       String     // rich text / markdown
+  coverImageUrl String?
+  status        BlogStatus @default(DRAFT)
+  publishedAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model GalleryItem {
+  id          Int       @id @default(autoincrement())
+  imageUrl    String
+  title       String?
+  description String?
+  category    String?   // e.g. "bathroom", "balcony", "kitchen"
+  order       Int       @default(0)
+  isFeatured  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  service     Service?  @relation(fields: [serviceId], references: [id])
+  serviceId   Int?
+}
+
+model Lead {
+  id          Int        @id @default(autoincrement())
+  name        String
+  email       String
+  phone       String
+  serviceType String?
+  message     String?
+  attachments Json?
+  sourcePage  String?
+  status      LeadStatus @default(NEW)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model AdminUser {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  name         String?
+  role         AdminRole  @default(ADMIN)
+  lastLogin    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+enum AdminRole {
+  OWNER
+  ADMIN
+}
